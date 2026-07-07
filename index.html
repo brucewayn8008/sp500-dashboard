@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S&P 500 Investment Intelligence Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="nav-icon">📈</span>
+    <span class="nav-title">S&P 500 <span class="accent">Intelligence</span></span>
+  </div>
+  <div class="nav-meta">
+    <span class="nav-badge">503 Companies Analyzed</span>
+    <span class="nav-date" id="live-date"></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-text">
+    <h1>S&P 500 Investment<br><span class="gradient-text">Dashboard</span></h1>
+    <p>Filtered by Valuation &amp; Profitability — Top picks for your clients</p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-pill"><span class="stat-num">$67.8T</span><span class="stat-label">Total Market Cap</span></div>
+    <div class="stat-pill"><span class="stat-num">503</span><span class="stat-label">Constituents</span></div>
+    <div class="stat-pill"><span class="stat-num">11</span><span class="stat-label">GICS Sectors</span></div>
+    <div class="stat-pill"><span class="stat-num">9.8%</span><span class="stat-label">CAGR Since 1926</span></div>
+  </div>
+</header>
+
+<!-- FILTER BAR -->
+<section class="filter-bar">
+  <span class="filter-label">Filter by Sector:</span>
+  <div class="filter-pills" id="sector-filters">
+    <button class="pill active" data-sector="All">All</button>
+    <button class="pill" data-sector="Information Technology">Tech</button>
+    <button class="pill" data-sector="Health Care">Health</button>
+    <button class="pill" data-sector="Financials">Financials</button>
+    <button class="pill" data-sector="Consumer Discretionary">Consumer</button>
+    <button class="pill" data-sector="Communication Services">Comms</button>
+    <button class="pill" data-sector="Industrials">Industrials</button>
+    <button class="pill" data-sector="Energy">Energy</button>
+  </div>
+  <div class="sort-control">
+    <label>Sort:</label>
+    <select id="sort-select">
+      <option value="score">Investment Score</option>
+      <option value="marketCap">Market Cap</option>
+      <option value="peRatio">P/E Ratio</option>
+      <option value="profitMargin">Profit Margin</option>
+      <option value="revenueGrowth">Revenue Growth</option>
+    </select>
+  </div>
+</section>
+
+<!-- MAIN GRID -->
+<main class="main-grid">
+
+  <!-- LEFT COLUMN -->
+  <aside class="sidebar">
+    <!-- Sector Pie -->
+    <div class="card">
+      <h3 class="card-title">S&P 500 Sector Weights</h3>
+      <canvas id="sectorPieChart" height="280"></canvas>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="card">
+      <h3 class="card-title">Market Snapshot</h3>
+      <div class="metric-list">
+        <div class="metric-row"><span>Top Sector</span><span class="metric-val tech">IT (37.4%)</span></div>
+        <div class="metric-row"><span>Median P/E</span><span class="metric-val">24.3x</span></div>
+        <div class="metric-row"><span>Index YTD</span><span class="metric-val green">+14.2%</span></div>
+        <div class="metric-row"><span>Div. Yield</span><span class="metric-val">1.35%</span></div>
+        <div class="metric-row"><span>Top Weight</span><span class="metric-val">NVDA 7.32%</span></div>
+      </div>
+    </div>
+
+    <!-- Risk Legend -->
+    <div class="card">
+      <h3 class="card-title">Risk/Reward Matrix</h3>
+      <canvas id="riskRewardChart" height="260"></canvas>
+    </div>
+  </aside>
+
+  <!-- CENTER: Charts + Cards -->
+  <div class="center-col">
+
+    <!-- Revenue vs Profit Bar -->
+    <div class="card wide">
+      <div class="card-header">
+        <h3 class="card-title">Revenue &amp; Net Income — Top 15 S&P 500 Companies</h3>
+        <span class="card-sub">FY 2024 (USD Billions)</span>
+      </div>
+      <canvas id="revenueBarChart" height="160"></canvas>
+    </div>
+
+    <!-- Valuation Scatter -->
+    <div class="card wide">
+      <div class="card-header">
+        <h3 class="card-title">Valuation vs. Profitability (Bubble Chart)</h3>
+        <span class="card-sub">Bubble size = Market Cap | X = P/E | Y = Net Margin %</span>
+      </div>
+      <canvas id="valuationScatter" height="240"></canvas>
+    </div>
+
+    <!-- Company Cards Grid -->
+    <div class="card wide">
+      <div class="card-header">
+        <h3 class="card-title">Top Investment Picks</h3>
+        <span class="card-sub" id="showing-count">Showing 20 companies</span>
+      </div>
+      <div class="company-grid" id="company-grid"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <aside class="right-col">
+
+    <!-- Sector Performance -->
+    <div class="card">
+      <h3 class="card-title">Sector YTD Performance</h3>
+      <canvas id="sectorBarChart" height="300"></canvas>
+    </div>
+
+    <!-- Top Picks Summary -->
+    <div class="card">
+      <h3 class="card-title">🏆 Strong Buy Picks</h3>
+      <div class="picks-list" id="top-picks-list"></div>
+    </div>
+
+    <!-- Dividend Aristocrats -->
+    <div class="card">
+      <h3 class="card-title">Dividend Aristocrats 💰</h3>
+      <div class="dividend-list">
+        <div class="div-row"><span class="ticker-sm">JNJ</span><span>Johnson &amp; Johnson</span><span class="yield">2.9%</span></div>
+        <div class="div-row"><span class="ticker-sm">PG</span><span>Procter &amp; Gamble</span><span class="yield">2.4%</span></div>
+        <div class="div-row"><span class="ticker-sm">KO</span><span>Coca-Cola</span><span class="yield">3.0%</span></div>
+        <div class="div-row"><span class="ticker-sm">MCD</span><span>McDonald's</span><span class="yield">2.3%</span></div>
+        <div class="div-row"><span class="ticker-sm">MMM</span><span>3M</span><span class="yield">2.1%</span></div>
+        <div class="div-row"><span class="ticker-sm">ED</span><span>Consol. Edison</span><span class="yield">3.2%</span></div>
+        <div class="div-row"><span class="ticker-sm">GPC</span><span>Genuine Parts</span><span class="yield">2.8%</span></div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="detail-modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>Data sourced from Wikipedia (S&amp;P 500 List) &amp; public financial records. For informational purposes only — not financial advice.</p>
+  <p>Dashboard built with Chart.js | S&P 500 © S&amp;P Dow Jones Indices</p>
+</footer>
+
+<script src="src/data.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
